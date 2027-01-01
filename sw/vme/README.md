@@ -35,3 +35,21 @@ done
 Check for program success and zero simulator errors. The MatMul programs
 also print the measured kernel cycles and compare FP32 output with a golden
 reference. The odd K case exercises the final single-element reduction.
+
+## ISA regression
+
+The VME build also includes the upstream RVV tests. Set SNITCH_SIMULATOR
+to the absolute path of the cluster simulator when configuring CMake.
+Build the tests before running CTest.
+
+```sh
+cmake -S sw -B sw/build-vme -DSNITCH_SIMULATOR="$PWD/bin/spatz_cluster.vsim"
+cmake --build sw/build-vme -j4
+ctest --test-dir sw/build-vme -R '^(vme|riscvTests)-rtl-' --output-on-failure
+```
+
+The default cluster uses packed FP16 pairs. For implicit K rows, set
+`cluster.vme_implicit_k_rows` to true in the cluster configuration,
+regenerate the RTL and use a separate build with `-DVME_IMPLICIT_K_ROWS=ON`.
+The cluster Makefile passes this option automatically. This selects
+`vtfmm-implicit` and omits the packed-only widening MatMul benchmarks.

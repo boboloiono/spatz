@@ -20,8 +20,12 @@ add_snitch_test(msettn msettn.c)
 add_snitch_test(msettm msettm.c)
 add_snitch_test(msettk msettk.c)
 # add_snitch_test(vtmm vtmm.c) # Integer matrix MAC is not implemented.
-add_snitch_test(vtfmm vtfmm.c)
-add_snitch_test(vtfmm-implicit vtfmm.c)
+if(VME_IMPLICIT_K_ROWS)
+    set(mac_test vtfmm-implicit)
+else()
+    set(mac_test vtfmm)
+endif()
+add_snitch_test(${mac_test} vtfmm.c)
 add_snitch_test(vtle vtle.c)
 add_snitch_test(vtse vtse.c)
 add_snitch_test(vtmv vtmv.c)
@@ -30,7 +34,7 @@ add_snitch_test(tile-punning tile_punning.c)
 add_snitch_test(tile-punning-chain tile_punning_chain.c)
 
 if(BUILD_TESTS)
-    foreach(name msetmtype msetmtypei msettn msettm msettk vtfmm vtle vtse vtmv vtzero)
+    foreach(name msetmtype msetmtypei msettn msettm msettk ${mac_test} vtle vtse vtmv vtzero)
         target_compile_definitions(test-vme-${name} PRIVATE
             VME_TEST_ENABLE_TEW8=${VME_TEST_ENABLE_TEW8}
             VME_TEST_ENABLE_TEW16=${VME_TEST_ENABLE_TEW16}
@@ -38,12 +42,9 @@ if(BUILD_TESTS)
             VME_TEST_ENABLE_FMA32=${VME_ENABLE_FMA32})
     endforeach()
 
-    target_compile_definitions(test-vme-vtfmm-implicit PRIVATE
-        VME_TEST_ENABLE_TEW8=${VME_TEST_ENABLE_TEW8}
-        VME_TEST_ENABLE_TEW16=${VME_TEST_ENABLE_TEW16}
-        VME_TEST_ENABLE_TEW32=${VME_TEST_ENABLE_TEW32}
-        VME_TEST_ENABLE_FMA32=${VME_ENABLE_FMA32}
-        VME_IMPLICIT_K_ROWS=1)
+    if(VME_IMPLICIT_K_ROWS)
+        target_compile_definitions(test-vme-vtfmm-implicit PRIVATE VME_IMPLICIT_K_ROWS=1)
+    endif()
 
     # Tile punning deliberately crosses all supported architectural TEWs.
     target_compile_definitions(test-vme-tile-punning PRIVATE

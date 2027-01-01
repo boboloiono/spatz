@@ -29,4 +29,7 @@ include_directories(../riscvTests/isa/macros/vector)
 
 # Tests
 add_subdirectory(isaTests)
-add_subdirectory(VMEBenchmarks)
+# The widening MatMul kernels consume packed FP16 pairs.
+if(NOT VME_IMPLICIT_K_ROWS)
+    add_subdirectory(VMEBenchmarks)
+endif()
