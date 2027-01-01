@@ -56,6 +56,17 @@ ifeq ($(SPATZ_CLUSTER_VENTAGLIO),1)
 	SPATZ_CLUSTER_CFG_DEFINES += -DSPATZ_CLUSTER_VENTAGLIO=1
 endif
 
+VME_IMPLICIT_K_ROWS := $(shell python3 -c "import jstyleson; print(1 if jstyleson.load(open('$(SPATZ_CLUSTER_CFG_PATH)'))['cluster'].get('vme_implicit_k_rows', False) else 0)")
+SPATZ_CLUSTER_VME := $(shell python3 -c "import jstyleson; f = open('$(SPATZ_CLUSTER_CFG_PATH)'); print(1 if jstyleson.load(f)['cluster'].get('vme', False) else 0)")
+ifeq ($(SPATZ_CLUSTER_VME),1)
+	BENDER_CFG_TARGETS += -t vme
+	DEFS += -DVME
+	SPATZ_CLUSTER_CFG_DEFINES += -DSPATZ_CLUSTER_VME=ON
+ifeq ($(VME_IMPLICIT_K_ROWS),1)
+	DEFS += -DVME_IMPLICIT_K_ROWS
+endif
+endif
+
 # Include Makefrag
 include $(ROOT)/util/Makefrag
 

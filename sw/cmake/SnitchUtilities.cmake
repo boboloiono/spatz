@@ -34,12 +34,18 @@ if(RUNTIME_PRINT)
     add_compile_definitions(__SNRT_USE_PRINT)
 endif()
 
+set(SNITCH_DUMP_FLAGS -dhS)
+if(SPATZ_CLUSTER_VME)
+    # The VME LLVM toolchain cannot read all runtime DWARF line tables.
+    set(SNITCH_DUMP_FLAGS -dh)
+endif()
+
 macro(add_snitch_library name)
     add_library(${ARGV})
     add_custom_command(
         TARGET ${name}
         POST_BUILD
-        COMMAND ${CMAKE_OBJDUMP} -dhS $<TARGET_FILE:${name}> > $<TARGET_FILE:${name}>.s)
+        COMMAND ${CMAKE_OBJDUMP} ${SNITCH_DUMP_FLAGS} $<TARGET_FILE:${name}> > $<TARGET_FILE:${name}>.s)
 endmacro()
 
 macro(add_snitch_executable name)
@@ -49,7 +55,7 @@ macro(add_snitch_executable name)
     add_custom_command(
         TARGET ${name}
         POST_BUILD
-        COMMAND ${CMAKE_OBJDUMP} -dhS $<TARGET_FILE:${name}> > $<TARGET_FILE:${name}>.s)
+        COMMAND ${CMAKE_OBJDUMP} ${SNITCH_DUMP_FLAGS} $<TARGET_FILE:${name}> > $<TARGET_FILE:${name}>.s)
     # Run target for RTL simulator
     if (SNITCH_SIMULATOR AND SNITCH_RUNTIME STREQUAL "snRuntime-cluster")
         add_custom_target(run-rtl-${name}

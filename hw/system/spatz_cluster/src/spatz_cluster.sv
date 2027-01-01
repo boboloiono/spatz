@@ -713,6 +713,9 @@ module spatz_cluster
       .RVF                     (RVF                        ),
       .RVD                     (RVD                        ),
       .RVV                     (RVV                        ),
+`ifdef VME
+      .XVME                    (XVME                       ),
+`endif
       .Xdma                    (Xdma[i]                    ),
       .AddrWidth               (AxiAddrWidth               ),
       .DataWidth               (NarrowDataWidth            ),
