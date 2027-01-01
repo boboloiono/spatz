@@ -5,7 +5,7 @@
 // Author: Pei-Yu Lin, ETH Zürich
 //
 // Test cases:
-//   TC1: apply TM, TK, MTWIDEN, and altfmt from register operands.
+//   TC1: apply TM, TK and MTWIDEN, then reject an unsupported format.
 //   TC2: clamp a register-supplied TK to KMAX while preserving TM.
 //   TC3: preserve the vector configuration when matrix mode is disabled.
 
@@ -13,17 +13,24 @@
 #include "vector_macros.h"
 #include "vector_matrix_macros.h"
 
-// Restore nonzero TM/TK from rs1 and altfmt from rs2.
+// Restore nonzero TM/TK from rs1.
 void TEST_CASE1(void) {
     uintptr_t mtype_val, vtype_val;
     uintptr_t new_mtype = MTYPE(2, KMAX(16, 2), 4);
-    uintptr_t new_vtype = VTYPE(1, 0, 0, 0, 1);
+    uintptr_t new_vtype = VTYPE(1, 0, 0, 0, 0);
 
     asm volatile("msetmtype %0, %1" :: "r"(new_mtype), "r"(new_vtype) : "memory");
     asm volatile("csrr %0, 0xC23" : "=r"(mtype_val));
     asm volatile("csrr %0, vtype" : "=r"(vtype_val));
     XCMP(1, mtype_val, new_mtype);
-    XCMP(2, (vtype_val & ~(uintptr_t)7), VTYPE(1, 0, 1, 1, 1));
+    XCMP(2, (vtype_val & ~(uintptr_t)7), VTYPE(1, 0, 1, 1, 0));
+
+    new_vtype |= 1u << 8;
+    asm volatile("msetmtype %0, %1" :: "r"(new_mtype), "r"(new_vtype) : "memory");
+    asm volatile("csrr %0, vtype" : "=r"(vtype_val));
+    asm volatile("csrr %0, 0xC23" : "=r"(mtype_val));
+    XCMP(8, vtype_val, 1u << 31);
+    XCMP(9, mtype_val, 0u);
 }
 
 // Clamp register-supplied TK to KMAX while retaining a valid TM.

@@ -6,7 +6,7 @@
 //
 // Test cases:
 //   TC1-TC4: configure each supported MTWIDEN/VSEW combination and disable it.
-//   TC5: replace prior TM, TK, and altfmt state with immediate configuration.
+//   TC5: reject altfmt and recover with a supported immediate configuration.
 //   TC6: reset vl to zero after immediate configuration.
 
 #include <stdint.h>
@@ -65,25 +65,31 @@ void TEST_CASE4(void) {
     XCMP(12, vl_val,    0);
 }
 
-// Immediate configuration clears previous TM/TK and replaces altfmt.
+// An unsupported format clears matrix state and sets only vill.
 void TEST_CASE5(void) {
     uintptr_t mtype_val, vtype_val;
     uintptr_t n = 4, k = KMAX(16, 2);
 
-    asm volatile("msetmtypei 2, 1, 1" ::: "memory");
+    asm volatile("msetmtypei 2, 1, 0" ::: "memory");
     asm volatile("msettm zero, %0" :: "r"(n) : "memory");
     asm volatile("msettk zero, %0" :: "r"(k) : "memory");
     asm volatile("csrr %0, 0xC23" : "=r"(mtype_val));
     asm volatile("csrr %0, vtype" : "=r"(vtype_val));
     XCMP(13, MTYPE_TM(mtype_val), n);
     XCMP(14, MTYPE_TK(mtype_val), k);
-    XCMP(15, ((vtype_val >> 8) & 1), 1);
+    XCMP(15, vtype_val >> 8, 0u);
+
+    asm volatile("msetmtypei 2, 1, 1" ::: "memory");
+    asm volatile("csrr %0, 0xC23" : "=r"(mtype_val));
+    asm volatile("csrr %0, vtype" : "=r"(vtype_val));
+    XCMP(20, mtype_val, 0u);
+    XCMP(21, vtype_val, 1u << 31);
 
     asm volatile("msetmtypei 3, 0, 0" ::: "memory");
     asm volatile("csrr %0, 0xC23" : "=r"(mtype_val));
     asm volatile("csrr %0, vtype" : "=r"(vtype_val));
     XCMP(16, mtype_val, 3u);
-    XCMP(17, ((vtype_val >> 8) & 1), 0);
+    XCMP(17, vtype_val >> 8, 0u);
 }
 
 // -------------------------------------------------------
