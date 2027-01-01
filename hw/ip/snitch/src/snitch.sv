@@ -2805,7 +2805,10 @@ module snitch import snitch_pkg::*; import riscv_instr::*; #(
       riscv_instr::VLX8_V,
       riscv_instr::VLX16_V,
       riscv_instr::VLX32_V,
+`ifndef VME
+      // VTLE uses this encoding with rs2=x0 and needs both scalar operands.
       riscv_instr::VLX64_V,
+`endif
       riscv_instr::VLOXEI8_V,
       riscv_instr::VLOXEI16_V,
       riscv_instr::VLOXEI32_V,

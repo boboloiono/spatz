@@ -113,7 +113,8 @@ static void TEST_CASE5(void) {
     XCMP(50, vl, n);
     asm volatile("msettm zero, %0" :: "r"(n) : "memory");
     asm volatile("vtzero mt0" ::: "memory");
-    asm volatile("vtle32 %0, (%1)" :: "r"(tss), "r"(src) : "memory");
+    // Force rs2=x0 to exercise the encoding shared with Ventaglio VLX64.
+    asm volatile("vtle32 zero, (%0)" :: "r"(src) : "memory");
     asm volatile("vtmv.v.t v8, %0" :: "r"(tss) : "v8", "memory");
     asm volatile("vse32.v v8, (%0)" :: "r"(dst + 1) : "memory");
     asm volatile("fence rw, rw" ::: "memory");
