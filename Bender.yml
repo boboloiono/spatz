@@ -19,7 +19,7 @@ dependencies:
   tech_cells_generic: { git: "https://github.com/pulp-platform/tech_cells_generic.git", version: 0.2.13         }
   cluster_icache:     { git: "https://github.com/pulp-platform/cluster_icache.git",     version: 0.2.0          }
   snitch:             { path: "hw/ip/snitch"                                                                    }
-  spatz_vpu:          { git: "https://github.com/boboloiono/spatz_vpu.git", rev: 8cbdf01669b5e205dab8b7693b1dc51b8d4e2c7d }
+  spatz_vpu:          { git: "https://github.com/boboloiono/spatz_vpu.git", rev: f79feab778a41c0172fff4feb39b0c4eae075fed }
   reqrsp_interface:   { path: "hw/ip/reqrsp_interface"                                                          }
 
 export_include_dirs:
